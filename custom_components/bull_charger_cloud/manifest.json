@@ -2,12 +2,12 @@
   "domain": "bull_charger_cloud",
   "name": "公牛充电桩云端密钥 (Bull Charger Cloud)",
   "codeowners": [
-    "@15158193831"
+    "@hobo-yu"
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/15158193831/hass-iotbull",
-  "issue_tracker": "https://github.com/15158193831/hass-iotbull/issues",
+  "documentation": "https://github.com/hobo-yu/hass-iotbull",
+  "issue_tracker": "https://github.com/hobo-yu/hass-iotbull/issues",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "requirements": [

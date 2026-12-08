@@ -43,13 +43,13 @@ bull-ha-integration/
 └── tools/bull_fetch.py                    # 独立命令行取数工具（换账号验证用）
 ```
 
-**配套仓库**：[bull-c3-esphome](https://github.com/15158193831/bull-c3-esphome) —— 桩旁 ESPHome BLE 节点固件。
+**配套仓库**：[bull-c3-esphome](https://github.com/hobo-yu/bull-c3-esphome) —— 桩旁 ESPHome BLE 节点固件。
 
 ## 二、安装
 
 ### 1. ESPHome 固件（桩旁 BLE 节点）
 
-> 固件已单独开源：**[bull-c3-esphome](https://github.com/15158193831/bull-c3-esphome)**，
+> 固件已单独开源：**[bull-c3-esphome](https://github.com/hobo-yu/bull-c3-esphome)**，
 > 含完整 README、`secrets.yaml.example` 与烧录说明，建议直接按该仓库操作。
 
 硬件要求：任意支持 BLE 的 ESP32 系列开发板（ESP32 / C3 / C5 / C6 / S3 等，本项目示例用 ESP32-C3）。
