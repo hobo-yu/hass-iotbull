@@ -7,11 +7,8 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/hobo-yu/hass-iotbull",
-  "issue_tracker": "https://github.com/hobo-yu/hass-iotbull/issues",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "requirements": [
-    "cryptography>=41.0.0"
-  ],
-  "version": "1.0.0"
+  "issue_tracker": "https://github.com/hobo-yu/hass-iotbull/issues",
+  "version": "1.0.1"
 }
