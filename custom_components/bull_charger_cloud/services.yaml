@@ -1,0 +1,22 @@
+refresh_key:
+  name: 重新获取 BLE 密钥
+  description: >-
+    用账号 token 走 confirmRandom -> (经 C3 完成 BLE 握手) -> confirmDevice 换出新的 AES key，
+    并推送到绑定的 ESPHome C3 节点。换账号或桩恢复出厂后使用。
+    多桩场景可用 esphome_node / dn 指定目标；都不填则刷新全部已配置桩。
+  fields:
+    esphome_node:
+      name: ESPHome 节点
+      description: >-
+        目标 C3 节点 slug（对应配置集成时绑定的节点，默认 bull_c3）。
+        留空时按 dn 筛选，或刷新全部。
+      required: false
+      selector:
+        text:
+    dn:
+      name: 充电桩 DN
+      description: >-
+        目标充电桩的设备 DN（桩 MAC 去冒号大写）。留空时按 esphome_node 筛选，或刷新全部。
+      required: false
+      selector:
+        text:

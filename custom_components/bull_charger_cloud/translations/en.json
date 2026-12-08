@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bull Charger Cloud",
+        "description": "Enter your mobile number; the cloud will send an SMS code.",
+        "data": { "mobile": "Mobile number" }
+      },
+      "code": {
+        "title": "SMS verification code",
+        "description": "Enter the 4-6 digit code you received.",
+        "data": { "sms_code": "Verification code" }
+      },
+      "select_device": {
+        "title": "Select charger",
+        "description": "Choose the charging pile and the ESPHome node to bind.",
+        "data": { "device": "Device", "esphome_node": "ESPHome node" }
+      }
+    },
+    "error": {
+      "invalid_mobile": "Invalid mobile number (11 digits expected)",
+      "send_sms_failed": "Failed to send SMS code",
+      "invalid_code": "Wrong or expired code",
+      "login_failed": "Login failed, please retry"
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  }
+}

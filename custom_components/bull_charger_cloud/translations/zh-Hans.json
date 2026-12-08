@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "公牛充电桩云端密钥",
+        "description": "输入手机号，云端将发送短信验证码。",
+        "data": { "mobile": "手机号" }
+      },
+      "code": {
+        "title": "短信验证码",
+        "description": "请输入手机收到的 4~6 位验证码。",
+        "data": { "sms_code": "验证码" }
+      },
+      "select_device": {
+        "title": "选择充电桩",
+        "description": "选择要绑定的充电桩和 ESPHome 节点。",
+        "data": { "device": "设备", "esphome_node": "ESPHome 节点" }
+      }
+    },
+    "error": {
+      "invalid_mobile": "手机号格式不正确（应为 11 位数字）",
+      "send_sms_failed": "验证码发送失败，请检查网络或稍后重试",
+      "invalid_code": "验证码错误或已过期",
+      "login_failed": "登录失败，请稍后重试"
+    },
+    "abort": {
+      "already_configured": "该设备已配置"
+    }
+  }
+}
