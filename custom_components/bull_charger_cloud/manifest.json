@@ -1,6 +1,9 @@
 {
   "domain": "bull_charger_cloud",
   "name": "公牛充电桩云端密钥 (Bull Charger Cloud)",
+  "categories": [
+    "energy.ev_charging"
+  ],
   "codeowners": [
     "@hobo-yu"
   ],
@@ -10,5 +13,5 @@
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/hobo-yu/hass-iotbull/issues",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

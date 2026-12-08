@@ -16,8 +16,9 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import (
     AuthenticationError,
@@ -40,6 +41,9 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# The integration is config-entry only; it has no YAML setup parameters.
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 ESPHOME_DOMAIN = "esphome"
 
