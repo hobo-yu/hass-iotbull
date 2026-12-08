@@ -82,7 +82,7 @@ cp -r custom_components/bull_charger_cloud <HA配置目录>/custom_components/
 # 重启 HA → 设置 → 设备与服务 → 添加集成 → 搜索 "公牛充电桩云端密钥"
 ```
 
-依赖：`cryptography`（manifest 已声明，HA 会自动安装）、`aiohttp`（HA 自带）。
+依赖：`cryptography`（Home Assistant 本体已自带，无需额外安装）、`aiohttp`（HA 自带）。
 
 ## 三、配置（输入手机号 + 验证码）
 
