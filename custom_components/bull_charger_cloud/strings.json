@@ -18,6 +18,16 @@
           "device": "Device",
           "esphome_node": "ESPHome node"
         }
+      },
+      "reauth_user": {
+        "title": "Re-authenticate",
+        "description": "Your saved credentials are no longer valid. Confirm your mobile number to receive a new SMS code.",
+        "data": { "mobile": "Mobile number" }
+      },
+      "reauth_confirm": {
+        "title": "SMS verification code",
+        "description": "Enter the new code you received to refresh the saved credentials.",
+        "data": { "sms_code": "Verification code" }
       }
     },
     "error": {
@@ -27,7 +37,9 @@
       "login_failed": "Login failed, please retry"
     },
     "abort": {
-      "already_configured": "Already configured"
+      "already_configured": "Already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "reauth_failed": "Re-authentication failed, please try again"
     }
   },
   "options": {

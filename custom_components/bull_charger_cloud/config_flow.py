@@ -8,6 +8,7 @@ Two-step user flow:
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 import aiohttp
@@ -58,6 +59,7 @@ class BullChargerCloudConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._api: BullCloudApi | None = None
         self._token_result: dict | None = None
         self._devices: list[dict] = []
+        self._reauth_entry_id: str | None = None
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -182,6 +184,92 @@ class BullChargerCloudConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 }
             ),
             errors=errors,
+        )
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle re-authentication triggered by ConfigEntryAuthFailed.
+
+        The stored access/refresh token is no longer usable. Re-enter the
+        mobile number, request a fresh SMS code and log in again, then write
+        the new tokens back to the existing entry and reload it.
+        """
+        self._reauth_entry_id = self.context.get("entry_id")
+        entry = (
+            self.hass.config_entries.async_get_entry(self._reauth_entry_id)
+            if self._reauth_entry_id
+            else None
+        )
+        self._mobile = entry.data.get(CONF_MOBILE, "") if entry else ""
+        return await self.async_step_reauth_user()
+
+    async def async_step_reauth_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Reauth step 1: confirm the mobile number and send a new SMS code."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            mobile = user_input[CONF_MOBILE].strip()
+            if not mobile.isdigit() or len(mobile) != 11:
+                errors[CONF_MOBILE] = "invalid_mobile"
+            else:
+                session = async_get_clientsession(self.hass)
+                api = BullCloudApi(session)
+                try:
+                    await api.async_send_sms(mobile)
+                except (NetworkError, CloudError, AuthenticationError) as err:
+                    _LOGGER.warning("reauth: send SMS failed: %s", err)
+                    errors["base"] = "send_sms_failed"
+                else:
+                    self._mobile = mobile
+                    self._api = api
+                    return await self.async_step_reauth_confirm()
+        return self.async_show_form(
+            step_id="reauth_user",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_MOBILE, default=self._mobile or ""): str}
+            ),
+            errors=errors,
+        )
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Reauth step 2: verify SMS code, update tokens and reload entry."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            code = user_input[CONF_SMS_CODE].strip()
+            assert self._api is not None and self._mobile is not None
+            try:
+                await self._api.async_login(self._mobile, code)
+            except AuthenticationError:
+                errors["base"] = "invalid_code"
+            except (NetworkError, CloudError) as err:
+                _LOGGER.warning("reauth: login failed: %s", err)
+                errors["base"] = "login_failed"
+            else:
+                entry = (
+                    self.hass.config_entries.async_get_entry(self._reauth_entry_id)
+                    if self._reauth_entry_id
+                    else None
+                )
+                if entry is None:
+                    return self.async_abort(reason="reauth_failed")
+                self.hass.config_entries.async_update_entry(
+                    entry,
+                    data={
+                        **entry.data,
+                        CONF_MOBILE: self._mobile,
+                        CONF_ACCESS_TOKEN: self._api.access_token,
+                        CONF_REFRESH_TOKEN: self._api.refresh_token,
+                        CONF_OPENID: self._api.openid,
+                    },
+                )
+                await self.hass.config_entries.async_reload(entry.entry_id)
+                return self.async_abort(reason="reauth_successful")
+        return self.async_show_form(
+            step_id="reauth_confirm", data_schema=STEP_CODE, errors=errors
         )
 
     @staticmethod

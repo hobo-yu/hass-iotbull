@@ -15,6 +15,16 @@
         "title": "选择充电桩",
         "description": "选择要绑定的充电桩和 ESPHome 节点。",
         "data": { "device": "设备", "esphome_node": "ESPHome 节点" }
+      },
+      "reauth_user": {
+        "title": "重新登录",
+        "description": "已保存的登录凭据已失效，请确认手机号以获取新的短信验证码。",
+        "data": { "mobile": "手机号" }
+      },
+      "reauth_confirm": {
+        "title": "短信验证码",
+        "description": "输入收到的新验证码以刷新已保存的登录凭据。",
+        "data": { "sms_code": "验证码" }
       }
     },
     "error": {
@@ -24,7 +34,9 @@
       "login_failed": "登录失败，请稍后重试"
     },
     "abort": {
-      "already_configured": "该设备已配置"
+      "already_configured": "该设备已配置",
+      "reauth_successful": "重新登录成功",
+      "reauth_failed": "重新登录失败，请重试"
     }
   }
 }
