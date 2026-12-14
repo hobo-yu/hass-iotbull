@@ -58,9 +58,11 @@ class KeyStateSensor(_BaseSensor):
 
     @property
     def state(self):
+        # Do not expose any part of the key in entity state (HACS review
+        # 2026-12-14); the timestamp is available on the sibling sensor.
         key = self._runtime.get("key")
         if key:
-            return f"已获取 ({key[:8]}...)"
+            return "已获取"
         if self._runtime.get("last_error"):
             return "获取失败"
         return "未获取（使用 C3 缓存密钥）"

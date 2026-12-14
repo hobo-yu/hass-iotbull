@@ -217,16 +217,16 @@ async def async_refresh_key(hass: HomeAssistant, entry: ConfigEntry, call: Servi
             raise CloudError(
                 "ble_handshake",
                 {
-                    "message": f"no fresh cipher from {node} (old={old_cipher}, entity={old_cipher_eid})",
+                    "message": f"no fresh cipher from {node} (entity={old_cipher_eid})",
                     "code": -1,
                 },
             )
-        _LOGGER.debug("fresh cipher from %s (old=%s)", cipher_entity, old_cipher)
+        _LOGGER.debug("fresh cipher received from %s", cipher_entity)
         cipher = bytes.fromhex(cipher_hex)
 
         # 5. cloud -> key
         key_hex = await api.async_confirm_device(random_value, cipher)
-        _LOGGER.debug("confirmDevice ok, key=%s...", key_hex[:8])
+        _LOGGER.debug("confirmDevice ok")
 
         # 6. push key + IV into C3 runtime
         svc_set_key = f"{node}_bull_set_key"
@@ -256,7 +256,16 @@ async def async_refresh_key(hass: HomeAssistant, entry: ConfigEntry, call: Servi
             },
         )
         return {"key": key_hex, "iv": random_value}
-    except (AuthenticationError, CloudError, NetworkError, ValueError) as err:
+    except AuthenticationError as err:
+        runtime["last_error"] = str(err)
+        _LOGGER.error("refresh_key failed: %s", err)
+        # The access token is expired and could not be refreshed: surface a
+        # reauth form so the user can log in again (HACS review 2026-12-14).
+        if err.needs_reauth:
+            _LOGGER.warning("token expired; starting reauth flow for %s", entry.entry_id)
+            entry.async_start_reauth(hass)
+        return None
+    except (CloudError, NetworkError, ValueError) as err:
         runtime["last_error"] = str(err)
         _LOGGER.error("refresh_key failed: %s", err)
         return None

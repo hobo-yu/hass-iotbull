@@ -58,9 +58,14 @@ class BullApiError(Exception):
 class AuthenticationError(BullApiError):
     """Login failed or token rejected."""
 
-    def __init__(self, message: str, code: int | None = None) -> None:
+    def __init__(
+        self, message: str, code: int | None = None, needs_reauth: bool = False
+    ) -> None:
         super().__init__(message)
         self.code = code
+        # True when the access token is expired and a refresh was already tried
+        # (or impossible), so the caller must start the config-entry reauth flow.
+        self.needs_reauth = needs_reauth
 
 
 class NetworkError(BullApiError):
@@ -215,6 +220,7 @@ class BullCloudApi:
         form_params: dict | None = None,
         use_bearer: bool = False,
         login_parameter: str | None = None,
+        _retried_on_9008: bool = False,
     ) -> dict:
         url = urljoin(API_URL, path)
         if form_params is None and content_type.startswith(
@@ -265,9 +271,31 @@ class BullCloudApi:
                 raise NetworkError(last_error)
         if not isinstance(res, dict):
             raise NetworkError(f"unexpected response from {path}")
-        # 9008 = session expired / please re-login
+        # 9008 = session expired / please re-login. For bearer-authenticated
+        # calls, refresh the access token once and retry transparently; if the
+        # refresh fails (or a retry still sees 9008), the token is beyond repair
+        # and the caller must start the config-entry reauth flow.
         if res.get("code") == 9008:
-            raise AuthenticationError("session expired (9008)", code=9008)
+            if use_bearer and self.refresh_token and not _retried_on_9008:
+                _LOGGER.debug("9008 on %s: refreshing access token once", path)
+                try:
+                    refreshed = await self.async_refresh_token()
+                except AuthenticationError:
+                    refreshed = False
+                if refreshed:
+                    return await self._request(
+                        method,
+                        path,
+                        content_type,
+                        body,
+                        form_params=form_params,
+                        use_bearer=use_bearer,
+                        login_parameter=login_parameter,
+                        _retried_on_9008=True,
+                    )
+            raise AuthenticationError(
+                "session expired (9008)", code=9008, needs_reauth=use_bearer
+            )
         return res
 
     # ---------- auth ----------

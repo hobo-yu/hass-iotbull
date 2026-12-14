@@ -40,7 +40,8 @@ class RefreshKeyButton(ButtonEntity):
         """Run the cloud key derivation and push to C3."""
         result = await async_refresh_key(self.hass, self._entry)
         if result:
-            _LOGGER.info("BLE key refreshed: iv=%s key=%s...", result["iv"], result["key"][:8])
+            # Never log the key, IV or cipher (HACS review 2026-12-14).
+            _LOGGER.info("BLE key refreshed")
         else:
             _LOGGER.error("BLE key refresh failed; see sensor 云端错误")
         # Notify sensors to refresh their state
