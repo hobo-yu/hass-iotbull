@@ -41,13 +41,5 @@
       "reauth_successful": "Re-authentication was successful",
       "reauth_failed": "Re-authentication failed, please try again"
     }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Options",
-        "description": "Account or device changes are done by re-adding the integration."
-      }
-    }
   }
 }
